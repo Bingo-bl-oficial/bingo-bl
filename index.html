@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bingo BL</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#fff;background:radial-gradient(circle at 50% 0,#2a1a5e,#070b1f 60%);min-height:100vh;padding:14px}
+.wrap{max-width:520px;margin:auto;border:3px solid #d8b248;border-radius:24px;padding:18px;background:rgba(5,8,28,.88);box-shadow:0 0 0 2px #6b551f,0 0 35px #d8b24855}
+h1{font-family:'Playfair Display',serif;text-align:center;color:#f6e2a0;font-size:46px;margin:2px;letter-spacing:2px}
+.crown{text-align:center;font-size:34px}.sub{text-align:center;color:#d8c8f5;font-family:'Playfair Display',serif;font-size:20px}
+.bar{background:#105432;border:2px solid #d8b248;border-radius:14px;text-align:center;padding:11px;font-weight:bold;margin:16px 0}
+input{width:100%;padding:14px;border-radius:12px;border:2px solid #d8b248;font-size:17px;margin:8px 0}
+button{width:100%;padding:15px;border:0;border-radius:14px;background:#d8b248;color:#231800;font-weight:bold;font-size:18px;margin:7px 0;cursor:pointer}
+button:disabled{opacity:.45}.small{font-size:14px;opacity:.9;text-align:center;word-break:break-all}
+.last{display:flex;gap:14px;align-items:center;margin:14px 0}.last img{width:92px;height:92px;object-fit:cover;border:3px solid #d8b248;border-radius:14px;background:#222}
+.last b{font-family:'Playfair Display',serif;color:#f6e2a0;font-size:21px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:14px 0}
+.cell{position:relative;aspect-ratio:1;border:2px solid #d8b248;border-radius:13px;overflow:hidden;background:#1a1430;cursor:pointer}
+.cell img{width:100%;height:100%;object-fit:cover;display:block}
+.cell.marked{border-color:red}.cell.marked:after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:red;font-size:58px;font-weight:bold;text-shadow:0 0 6px #000}
+.free{display:grid;place-items:center;height:100%;color:#f6e2a0;font-family:'Playfair Display',serif;font-weight:bold;background:#2a1e06}
+#bingo{font-family:'Playfair Display',serif;font-size:30px}
+#msg{text-align:center;font-weight:bold;color:#f6e2a0;min-height:24px}
+</style></head><body><div class="wrap">
+<div class="crown">👑</div><h1>BINGO BL</h1><div class="sub">~ Noche de Reyes ~</div>
+<div class="bar" id="bar">ESPERANDO · Partida 1/5 · 0/86</div>
+<div id="lobby">
+<input id="name" placeholder="Tu nombre">
+<button id="enter">ENTRAR</button>
+<p class="small" id="link"></p>
+<p class="small" id="players"></p>
+<button id="start" style="display:none">INICIAR PARTIDA</button>
+</div>
+<div id="game" style="display:none">
+<div class="last"><img id="lastImg"><div><b>PERSONAJE QUE SALIÓ</b><div id="lastTxt">Esperando personaje...</div></div></div>
+<div class="grid" id="grid"></div>
+<button id="draw" style="display:none">SACAR PERSONAJE</button>
+<button id="next" style="display:none">SIGUIENTE PARTIDA</button>
+<button id="bingo">¡BINGO!</button>
+<p id="msg"></p>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const room=new URLSearchParams(location.search).get("room");
+const isHost=!room;
+let images=[],card=[],marked=new Set([12]),drawn=[],players=[],started=false,partida=1,winner="",peer,conn,conns=[],myName="";
+async function loadImages(){
+  try{
+    if(location.hostname.endsWith("github.io")){
+      const owner=location.hostname.split(".")[0],repo=location.pathname.split("/")[1];
+      for(const path of ["fotos",""]){
+        const r=await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`);
+        if(!r.ok)continue;const data=await r.json();
+        images=data.filter(f=>/\.(jpg|jpeg|png|webp)$/i.test(f.name)).map(f=>f.download_url);
+        if(images.length>=24)break;
+      }
+    }
+  }catch(e){}
+  if(images.length<24)images=Array.from({length:86},(_,i)=>`https://placehold.co/300x300/241a4d/f6e2a0?text=${i+1}`);
+}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newCard(){const ids=shuffle(images.map((_,i)=>i)).slice(0,24);card=[];let k=0;for(let i=0;i<25;i++)card.push(i===12?-1:ids[k++]);marked=new Set([12]);render()}
+function render(){
+  $("bar").textContent=(started?"PARTIDA EN CURSO":"ESPERANDO")+` · Partida ${partida}/5 · ${drawn.length}/${images.length}`;
+  $("players").textContent=players.length?"Jugadoras: "+players.join(", "):"";
+  const last=drawn[drawn.length-1];
+  if(last!==undefined){$("lastImg").src=images[last];$("lastTxt").textContent=`Número ${drawn.length}/${images.length}`}
+  $("grid").innerHTML=card.map((id,i)=>id===-1
+    ?`<div class="cell ${marked.has(i)?"marked":""}"><div class="free">✦<br>FREE</div></div>`
+    :`<div class="cell ${marked.has(i)?"marked":""}" onclick="toggle(${i})"><img src="${images[id]}"></div>`).join("");
+  $("msg").textContent=winner?`🏆 ¡BINGO! Ganó ${winner}`:"";
+  if(isHost){$("draw").style.display=started&&!winner?"block":"none";$("next").style.display=winner&&partida<5?"block":"none"}
+}
+function toggle(i){if(!drawn.includes(card[i]))return;marked.has(i)?marked.delete(i):marked.add(i);render()}
+function hasLine(m){const L=[[0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24],[0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24],[0,6,12,18,24],[4,8,12,16,20]];return L.some(l=>l.every(i=>m.has(i)))}
+function state(){return{type:"state",players,started,drawn,partida,winner}}
+function broadcast(){conns.forEach(c=>c.open&&c.send(state()));render()}
+function apply(s){
+  const newGame=s.partida!==partida||(s.started&&!started);
+  players=s.players;started=s.started;drawn=s.drawn;partida=s.partida;winner=s.winner;
+  if(started)$("game").style.display="block";
+  if(newGame&&started)newCard();else render();
+}
+$("enter").onclick=async()=>{
+  myName=$("name").value.trim()||"Jugadora";$("enter").disabled=true;
+  await loadImages();newCard();
+  if(isHost){
+    players=[myName];
+    peer=new Peer("bingobl-"+Math.random().toString(36).slice(2,9));
+    peer.on("open",id=>{
+      const url=location.origin+location.pathname+"?room="+id;
+      $("link").innerHTML=`Manda este enlace a tu grupo:<br><b>${url}</b>`;
+      $("start").style.display="block";render();
+    });
+    peer.on("connection",c=>{conns.push(c);c.on("data",d=>{
+      if(d.type==="hello"&&!players.includes(d.name))players.push(d.name);
+      if(d.type==="bingo"&&!winner){
+        const ok=d.marked.every(i=>i===12||drawn.includes(d.card[i]));
+        if(ok&&hasLine(new Set(d.marked)))winner=d.name;
+      }
+      broadcast();
+    });c.on("open",()=>c.send(state()))});
+  }else{
+    peer=new Peer();peer.on("open",()=>{
+      conn=peer.connect(room);
+      conn.on("open",()=>conn.send({type:"hello",name:myName}));
+      conn.on("data",apply);
+    });
+  }
+  render();
+};
+$("start").onclick=()=>{started=true;$("game").style.display="block";newCard();broadcast()};
+$("draw").onclick=()=>{
+  const left=images.map((_,i)=>i).filter(i=>!drawn.includes(i));
+  if(left.length)drawn.push(left[Math.floor(Math.random()*left.length)]);
+  broadcast();
+};
+$("next").onclick=()=>{if(partida<5){partida++;drawn=[];winner="";newCard();broadcast()}};
+$("bingo").onclick=()=>{
+  if(!hasLine(marked)){$("msg").textContent="Todavía no tienes línea mor 😭";return}
+  if(isHost){winner=myName;broadcast()}
+  else conn.send({type:"bingo",name:myName,card,marked:[...marked]});
+};
+loadImages().then(()=>{newCard()});
+</script></body></html>
