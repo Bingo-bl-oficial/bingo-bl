@@ -2,30 +2,32 @@
 <html lang="es"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bingo BL</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cormorant+Garamond:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#fff;background:radial-gradient(circle at 50% 0,#2a1a5e,#070b1f 60%);min-height:100vh;padding:14px}
-.wrap{max-width:520px;margin:auto;border:3px solid #d8b248;border-radius:24px;padding:18px;background:rgba(5,8,28,.88);box-shadow:0 0 0 2px #6b551f,0 0 35px #d8b24855}
-h1{font-family:'Playfair Display',serif;text-align:center;color:#f6e2a0;font-size:46px;margin:2px;letter-spacing:2px}
-.crown{text-align:center;font-size:34px}.sub{text-align:center;color:#d8c8f5;font-family:'Playfair Display',serif;font-size:20px}
-.bar{background:#105432;border:2px solid #d8b248;border-radius:14px;text-align:center;padding:11px;font-weight:bold;margin:16px 0}
-#timer{display:none;background:#7a1020;border:2px solid #f6e2a0;border-radius:14px;text-align:center;padding:11px;font-weight:bold;font-size:20px;margin:10px 0}
-input{width:100%;padding:14px;border-radius:12px;border:2px solid #d8b248;font-size:17px;margin:8px 0}
-button{width:100%;padding:15px;border:0;border-radius:14px;background:#d8b248;color:#231800;font-weight:bold;font-size:18px;margin:7px 0;cursor:pointer}
-button:disabled{opacity:.45}.small{font-size:14px;opacity:.9;text-align:center;word-break:break-all}
-.last{display:flex;gap:14px;align-items:center;margin:14px 0}.last img{width:92px;height:92px;object-fit:cover;border:3px solid #d8b248;border-radius:14px;background:#222}
-.last b{font-family:'Playfair Display',serif;color:#f6e2a0;font-size:21px}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:14px 0}
-.cell{position:relative;aspect-ratio:1;border:2px solid #d8b248;border-radius:13px;overflow:hidden;background:#1a1430;cursor:pointer}
+*{box-sizing:border-box}body{margin:0;font-family:'Cormorant Garamond',serif;color:#f3e5bb;background:radial-gradient(circle at 50% 0,#1c1a12,#030303 65%);min-height:100vh;padding:14px}
+.wrap{max-width:520px;margin:auto;border:2px solid #c9a227;outline:1px solid #6b551f;outline-offset:5px;border-radius:6px;padding:22px 18px;background:linear-gradient(180deg,#0d0d0d,#050505);box-shadow:0 0 35px #c9a22733}
+h1{font-family:'Cinzel',serif;text-align:center;color:#e8c766;font-size:44px;margin:2px;letter-spacing:5px;font-weight:800}
+.crown{text-align:center;font-size:30px;color:#c9a227}.sub{text-align:center;color:#cbbd8f;font-style:italic;font-size:23px;letter-spacing:2px}
+.bar{background:#0a0a0a;border:1px solid #c9a227;border-radius:4px;text-align:center;padding:11px;font-family:'Cinzel',serif;letter-spacing:1px;color:#e8c766;margin:16px 0}
+#timer{display:none;background:#fff;color:#1a1400;border:2px solid #c9a227;border-radius:4px;text-align:center;padding:11px;font-weight:bold;font-size:22px;margin:10px 0}
+#banner{display:none;background:#fff;color:#1a1400;border:2px solid #c9a227;border-radius:4px;text-align:center;padding:13px;font-family:'Cinzel',serif;font-weight:800;font-size:24px;letter-spacing:2px;margin:14px 0 0}
+input{width:100%;padding:14px;border-radius:4px;border:1px solid #c9a227;background:#0a0a0a;color:#fff;font-family:inherit;font-size:20px;margin:8px 0}
+button{width:100%;padding:15px;border:1px solid #e8c766;border-radius:4px;background:linear-gradient(180deg,#e8c766,#b8912a);color:#1a1400;font-family:'Cinzel',serif;font-weight:800;letter-spacing:2px;font-size:17px;margin:7px 0;cursor:pointer}
+button:disabled{opacity:.45}.small{font-size:18px;opacity:.95;text-align:center;word-break:break-all}
+.last{display:flex;gap:14px;align-items:center;margin:14px 0;border-top:1px solid #c9a227;border-bottom:1px solid #c9a227;padding:12px 0}
+.last img{width:92px;height:92px;object-fit:cover;border:2px solid #c9a227;border-radius:4px;background:#111}
+.last b{font-family:'Cinzel',serif;color:#e8c766;font-size:18px;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0}
+.cell{position:relative;aspect-ratio:1;border:1px solid #c9a227;border-radius:4px;overflow:hidden;background:#111;cursor:pointer}
 .cell img{width:100%;height:100%;object-fit:cover;display:block}
-.cell.marked{border-color:red}.cell.marked:after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:red;font-size:34px;font-weight:bold;text-shadow:0 0 6px #000,0 0 6px #000}
-.free{display:grid;place-items:center;height:100%;color:#f6e2a0;font-family:'Playfair Display',serif;font-weight:bold;background:#2a1e06;text-align:center}
-#bingo{font-family:'Playfair Display',serif;font-size:30px}
-#msg{text-align:center;font-weight:bold;color:#f6e2a0;min-height:24px;white-space:pre-line}
-.cmd{display:flex;gap:7px}.cmd input{flex:1}.cmd button{width:auto;padding:0 18px}
+.cell.marked{border-color:red}.cell.marked:after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:red;font-size:32px;font-weight:bold;text-shadow:0 0 6px #000,0 0 6px #000}
+.free{display:grid;place-items:center;height:100%;color:#e8c766;font-family:'Cinzel',serif;font-weight:800;background:#171204;text-align:center}
+#bingo{font-size:28px}
+#msg{text-align:center;font-weight:bold;color:#e8c766;min-height:24px;white-space:pre-line;font-size:20px}
+.cmd{display:none;gap:7px}.cmd input{flex:1}.cmd button{width:auto;padding:0 18px}
 </style></head><body><div class="wrap">
-<div class="crown">👑</div><h1>BINGO BL</h1><div class="sub">~ Noche de Reyes ~</div>
+<div class="crown">♛</div><h1>BINGO BL</h1><div class="sub">~ Noche de Reyes ~</div>
 <div class="bar" id="bar">CARGANDO TABLERO...</div>
 <div id="timer"></div>
 <div id="lobby">
@@ -37,20 +39,22 @@ button:disabled{opacity:.45}.small{font-size:14px;opacity:.9;text-align:center;w
 <button id="start" style="display:none">INICIAR YA (sin esperar)</button>
 </div>
 <div id="game" style="display:none">
+<div id="banner"></div>
 <div class="last"><img id="lastImg"><div><b>PERSONAJE QUE SALIÓ</b><div id="lastTxt">Esperando personaje...</div></div></div>
 <div class="grid" id="grid"></div>
 <button id="draw" style="display:none">SACAR PERSONAJE</button>
 <button id="next" style="display:none">SIGUIENTE PARTIDA</button>
 <button id="bingo">¡BINGO!</button>
 </div>
-<div class="cmd"><input id="cmd" placeholder="Comando: /ayuda"><button id="run">OK</button></div>
+<div class="cmd" id="cmdBox"><input id="cmd" placeholder="Comando: /ayuda"><button id="run">OK</button></div>
 <p id="msg"></p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
 const room=new URLSearchParams(location.search).get("room");
 const isHost=!room;
-let images=[],card=[],marked=new Set([12]),drawn=[],players=[],started=false,partida=1,winner="",peer,conn,conns=[],myName="",timeLeft=0,timerInt=null,roomUrl="";
+if(isHost)$("cmdBox").style.display="flex";
+let images=[],card=[],marked=new Set([12]),drawn=[],players=[],started=false,partida=1,winner="",peer,conn,conns=[],myName="",timeLeft=0,timerInt=null,roomUrl="",autoLeft=0,autoInt=null;
 async function loadImages(){
   try{
     if(location.hostname.endsWith("github.io")){
@@ -64,28 +68,42 @@ async function loadImages(){
       }
     }
   }catch(e){}
-  if(images.length<24)images=Array.from({length:86},(_,i)=>`https://placehold.co/300x300/241a4d/f6e2a0?text=${i+1}`);
+  if(images.length<24)images=Array.from({length:86},(_,i)=>`https://placehold.co/300x300/111111/e8c766?text=${i+1}`);
 }
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function newCard(){const ids=shuffle(images.map((_,i)=>i)).slice(0,24);card=[];let k=0;for(let i=0;i<25;i++)card.push(i===12?-1:ids[k++]);marked=new Set([12]);render()}
 function render(){
   $("bar").textContent=(started?"PARTIDA EN CURSO":"ESPERANDO")+` · Partida ${partida}/5 · ${drawn.length}/${images.length||86}`;
   $("players").textContent=players.length?"Jugadoras: "+players.join(", "):"";
+  $("lobby").style.display=started?"none":"block";
+  $("game").style.display=started?"block":"none";
   $("timer").style.display=timeLeft>0&&!started?"block":"none";
-  if(timeLeft>0)$("timer").textContent=`⏰ Empieza en ${Math.floor(timeLeft/60)}:${String(timeLeft%60).padStart(2,"0")}`;
+  if(timeLeft>0)$("timer").textContent=`Empieza en ${Math.floor(timeLeft/60)}:${String(timeLeft%60).padStart(2,"0")}`;
+  if(winner){$("banner").style.display="block";$("banner").textContent=winner===myName?"🏆 ¡GANASTE!":`🏆 Ganó ${winner}`}
+  else if(started&&autoLeft>0){$("banner").style.display="block";$("banner").textContent=`Siguiente personaje en ${autoLeft}...`}
+  else $("banner").style.display="none";
   const last=drawn[drawn.length-1];
   if(last!==undefined&&images[last]){$("lastImg").src=images[last];$("lastTxt").textContent=`Número ${drawn.length}/${images.length}`}
   if(card.length)$("grid").innerHTML=card.map((id,i)=>id===-1
     ?`<div class="cell ${marked.has(i)?"marked":""}"><div class="free">✦<br>FREE</div></div>`
     :`<div class="cell ${marked.has(i)?"marked":""}" onclick="toggle(${i})"><img src="${images[id]||""}"></div>`).join("");
-  if(winner)$("msg").textContent=`🏆 ¡BINGO! Ganó ${winner}`;
   if(isHost){$("draw").style.display=started&&!winner?"block":"none";$("next").style.display=winner&&partida<5?"block":"none";$("start").style.display=myName&&!started?"block":"none"}
 }
-function toggle(i){if(!drawn.includes(card[i]))return;marked.has(i)?marked.delete(i):marked.add(i);render()}
+function toggle(i){if(winner||!drawn.includes(card[i]))return;marked.has(i)?marked.delete(i):marked.add(i);render()}
 function hasLine(m){const L=[[0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24],[0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24],[0,6,12,18,24],[4,8,12,16,20]];return L.some(l=>l.every(i=>m.has(i)))}
-function state(){return{type:"state",players,started,drawn,partida,winner,timeLeft}}
+function state(){return{type:"state",players,started,drawn,partida,winner,timeLeft,autoLeft}}
 function broadcast(){conns.forEach(c=>c.open&&c.send(state()));render()}
-function startGame(){if(started)return;clearInterval(timerInt);timeLeft=0;started=true;$("game").style.display="block";newCard();broadcast()}
+function stopAuto(){clearInterval(autoInt);autoInt=null;autoLeft=0}
+function startAuto(){
+  if(!isHost||!started||winner)return;
+  stopAuto();autoLeft=10;broadcast();
+  autoInt=setInterval(()=>{
+    if(winner||!started){stopAuto();broadcast();return}
+    autoLeft--;
+    if(autoLeft<=0)drawOne();else broadcast();
+  },1000);
+}
+function startGame(){if(started)return;clearInterval(timerInt);timeLeft=0;started=true;newCard();drawOne()}
 function startTimer(){
   if(!isHost||started||timerInt)return;
   timeLeft=60;broadcast();
@@ -93,8 +111,7 @@ function startTimer(){
 }
 function apply(s){
   const newGame=s.partida!==partida||(s.started&&!started);
-  players=s.players;started=s.started;drawn=s.drawn;partida=s.partida;winner=s.winner;timeLeft=s.timeLeft||0;
-  if(started)$("game").style.display="block";
+  players=s.players;started=s.started;drawn=s.drawn;partida=s.partida;winner=s.winner;timeLeft=s.timeLeft||0;autoLeft=s.autoLeft||0;
   if(newGame&&started)newCard();else render();
 }
 $("enter").onclick=async()=>{
@@ -113,7 +130,7 @@ $("enter").onclick=async()=>{
       if(d.type==="hello"&&!players.includes(d.name)){players.push(d.name);startTimer()}
       if(d.type==="bingo"&&!winner){
         const ok=d.marked.every(i=>i===12||drawn.includes(d.card[i]));
-        if(ok&&hasLine(new Set(d.marked)))winner=d.name;
+        if(ok&&hasLine(new Set(d.marked))){winner=d.name;stopAuto()}
       }
       broadcast();
     });c.on("open",()=>c.send(state()))});
@@ -124,60 +141,4 @@ $("enter").onclick=async()=>{
       conn=peer.connect(room,{reliable:true});
       conn.on("open",()=>{conn.send({type:"hello",name:myName});$("msg").textContent="¡Ya entraste! Esperando que empiece..."});
       conn.on("data",apply);
-      setTimeout(()=>{if(!players.length)$("msg").textContent="Está tardando... no cierres, o recarga y entra otra vez"},8000);
-    });
-  }
-  render();
-};
-$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(roomUrl);$("msg").textContent="Enlace copiado ✅"}catch(e){$("msg").textContent=roomUrl}};
-$("start").onclick=startGame;
-function drawOne(){const left=images.map((_,i)=>i).filter(i=>!drawn.includes(i));if(left.length)drawn.push(left[Math.floor(Math.random()*left.length)]);broadcast()}
-$("draw").onclick=drawOne;
-$("next").onclick=()=>{if(partida<5){partida++;drawn=[];winner="";started=true;newCard();broadcast()}};
-function claimBingo(){
-  if(!hasLine(marked)){$("msg").textContent="Todavía no tienes línea mor 😭";return}
-  if(isHost){winner=myName;broadcast()}
-  else if(conn&&conn.open)conn.send({type:"bingo",name:myName,card,marked:[...marked]});
-}
-$("bingo").onclick=claimBingo;
-function runCmd(){
-  const c=$("cmd").value.trim().toLowerCase();$("cmd").value="";
-  if(c==="/ayuda")$("msg").textContent="/jugadores · /tiempo · /limpiar · /bingo\nSolo anfitriona: /iniciar · /sacar · /reiniciar · /copiar";
-  else if(c==="/jugadores")$("msg").textContent="Jugadoras: "+(players.join(", ")||"todavía ninguna");
-  else if(c==="/tiempo")$("msg").textContent=timeLeft>0?`Faltan ${timeLeft} segundos`:"No hay temporizador ahorita";
-  else if(c==="/limpiar"){marked=new Set([12]);render();$("msg").textContent="Marcas limpiadas"}
-  else if(c==="/bingo")claimBingo();
-  else if(c==="/iniciar"&&isHost)startGame();
-  else if(c==="/sacar"&&isHost&&started)drawOne();
-  else if(c==="/copiar"&&isHost)$("copy").click();
-  else if(c==="/reiniciar"&&isHost){drawn=[];winner="";started=false;clearInterval(timerInt);timerInt=null;timeLeft=0;$("game").style.display="none";newCard();broadcast();$("msg").textContent="Partida reiniciada"}
-  else $("msg").textContent="Ese comando no existe o no puedes usarlo mor, prueba /ayuda";
-}
-$("run").onclick=runCmd;
-$("cmd").addEventListener("keydown",e=>{if(e.key==="Enter")runCmd()});
-loadImages().then(()=>{newCard();$("game").style.display="block";if(!started)$("game").style.display="none";render()});
-</script><div id="contadorAuto" style="position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#ff2e88;color:white;font-weight:bold;font-size:22px;padding:6px 18px;border-radius:20px;z-index:9999;display:none;">7</div>
-<script>
-let autoIniciado=false;
-let segundosAuto=7;
-setInterval(()=>{
-  if(!autoIniciado) return;
-  segundosAuto--;
-  document.getElementById('contadorAuto').textContent=segundosAuto;
-  if(segundosAuto<=0){
-    segundosAuto=7;
-    document.getElementById('contadorAuto').textContent=7;
-    let btn=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('SACAR PERSONAJE'));
-    if(btn) btn.click();
-  }
-},1000);
-document.addEventListener('click',e=>{
-  if(e.target.textContent && e.target.textContent.includes('SACAR PERSONAJE') && !autoIniciado){
-    autoIniciado=true;
-    segundosAuto=7;
-    let c=document.getElementById('contadorAuto');
-    c.style.display='block';
-    c.textContent=7;
-  }
-});
-</script></body></html>
+      setTimeout(()=>{if(!players.length)$("msg").textContent="Está tardando... no cier
