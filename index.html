@@ -156,4 +156,28 @@ function runCmd(){
 $("run").onclick=runCmd;
 $("cmd").addEventListener("keydown",e=>{if(e.key==="Enter")runCmd()});
 loadImages().then(()=>{newCard();$("game").style.display="block";if(!started)$("game").style.display="none";render()});
+</script><div id="contadorAuto" style="position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#ff2e88;color:white;font-weight:bold;font-size:22px;padding:6px 18px;border-radius:20px;z-index:9999;display:none;">7</div>
+<script>
+let autoIniciado=false;
+let segundosAuto=7;
+setInterval(()=>{
+  if(!autoIniciado) return;
+  segundosAuto--;
+  document.getElementById('contadorAuto').textContent=segundosAuto;
+  if(segundosAuto<=0){
+    segundosAuto=7;
+    document.getElementById('contadorAuto').textContent=7;
+    let btn=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('SACAR PERSONAJE'));
+    if(btn) btn.click();
+  }
+},1000);
+document.addEventListener('click',e=>{
+  if(e.target.textContent && e.target.textContent.includes('SACAR PERSONAJE') && !autoIniciado){
+    autoIniciado=true;
+    segundosAuto=7;
+    let c=document.getElementById('contadorAuto');
+    c.style.display='block';
+    c.textContent=7;
+  }
+});
 </script></body></html>
