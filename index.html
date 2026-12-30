@@ -28,7 +28,7 @@ button:disabled{opacity:.45}.small{font-size:18px;opacity:.95;text-align:center;
 .cmd{display:none;gap:7px}.cmd input{flex:1}.cmd button{width:auto;padding:0 18px}
 </style></head><body><div class="wrap">
 <div class="crown">♛</div><h1>BINGO BL</h1><div class="sub">~ Noche de Reyes ~</div>
-<div class="bar" id="bar">CARGANDO TABLERO...</div>
+<div class="bar" id="bar">ESPERANDO</div>
 <div id="timer"></div>
 <div id="lobby">
 <input id="name" placeholder="Tu nombre">
@@ -54,26 +54,27 @@ const $=id=>document.getElementById(id);
 const room=new URLSearchParams(location.search).get("room");
 const isHost=!room;
 if(isHost)$("cmdBox").style.display="flex";
-let images=[],card=[],marked=new Set([12]),drawn=[],players=[],started=false,partida=1,winner="",peer,conn,conns=[],myName="",timeLeft=0,timerInt=null,roomUrl="",autoLeft=0,autoInt=null;
+let images=Array.from({length:86},(_,i)=>`https://placehold.co/300x300/111111/e8c766?text=${i+1}`),card=[],marked=new Set([12]),drawn=[],players=[],started=false,partida=1,winner="",peer,conn,conns=[],myName="",timeLeft=0,timerInt=null,roomUrl="",autoLeft=0,autoInt=null;
 async function loadImages(){
   try{
     if(location.hostname.endsWith("github.io")){
       const owner=location.hostname.split(".")[0],repo=location.pathname.split("/")[1];
       for(const path of ["fotos",""]){
-        const r=await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`);
+        const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),3500);
+        const r=await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`,{signal:ctrl.signal});
         if(!r.ok)continue;const data=await r.json();
         if(!Array.isArray(data))continue;
-        images=data.filter(f=>/\.(jpg|jpeg|png|webp)$/i.test(f.name)).map(f=>f.download_url);
-        if(images.length>=24)break;
+        const found=data.filter(f=>/\.(jpg|jpeg|png|webp)$/i.test(f.name)).map(f=>f.download_url);
+        if(found.length>=24){images=found;break}
       }
     }
   }catch(e){}
-  if(images.length<24)images=Array.from({length:86},(_,i)=>`https://placehold.co/300x300/111111/e8c766?text=${i+1}`);
+  if(!card.length||drawn.length===0)newCard();else render();
 }
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function newCard(){const ids=shuffle(images.map((_,i)=>i)).slice(0,24);card=[];let k=0;for(let i=0;i<25;i++)card.push(i===12?-1:ids[k++]);marked=new Set([12]);render()}
 function render(){
-  $("bar").textContent=(started?"PARTIDA EN CURSO":"ESPERANDO")+` · Partida ${partida}/5 · ${drawn.length}/${images.length||86}`;
+  $("bar").textContent=(started?"PARTIDA EN CURSO":"ESPERANDO")+` · Partida ${partida}/5 · ${drawn.length}/${images.length}`;
   $("players").textContent=players.length?"Jugadoras: "+players.join(", "):"";
   $("lobby").style.display=started?"none":"block";
   $("game").style.display=started?"block":"none";
@@ -97,11 +98,7 @@ function stopAuto(){clearInterval(autoInt);autoInt=null;autoLeft=0}
 function startAuto(){
   if(!isHost||!started||winner)return;
   stopAuto();autoLeft=10;broadcast();
-  autoInt=setInterval(()=>{
-    if(winner||!started){stopAuto();broadcast();return}
-    autoLeft--;
-    if(autoLeft<=0)drawOne();else broadcast();
-  },1000);
+  autoInt=setInterval(()=>{if(winner||!started){stopAuto();broadcast();return}autoLeft--;if(autoLeft<=0)drawOne();else broadcast()},1000);
 }
 function startGame(){if(started)return;clearInterval(timerInt);timeLeft=0;started=true;newCard();drawOne()}
 function startTimer(){
@@ -114,11 +111,12 @@ function apply(s){
   players=s.players;started=s.started;drawn=s.drawn;partida=s.partida;winner=s.winner;timeLeft=s.timeLeft||0;autoLeft=s.autoLeft||0;
   if(newGame&&started)newCard();else render();
 }
-$("enter").onclick=async()=>{
+$("enter").onclick=()=>{
+  if(myName)return;
   myName=$("name").value.trim()||"Jugadora";$("enter").disabled=true;$("msg").textContent="Entrando, espera mor...";
-  await loadImages();newCard();
+  loadImages();
   if(isHost){
-    players=[myName];
+    players=[myName];render();
     peer=new Peer("bingobl-"+Math.random().toString(36).slice(2,9));
     peer.on("open",id=>{
       roomUrl=location.origin+location.pathname+"?room="+id;
@@ -141,4 +139,42 @@ $("enter").onclick=async()=>{
       conn=peer.connect(room,{reliable:true});
       conn.on("open",()=>{conn.send({type:"hello",name:myName});$("msg").textContent="¡Ya entraste! Esperando que empiece..."});
       conn.on("data",apply);
-      setTimeout(()=>{if(!players.length)$("msg").textContent="Está tardando... no cier
+      setTimeout(()=>{if(!players.length)$("msg").textContent="Está tardando... no cierres, o recarga y entra otra vez"},8000);
+    });
+  }
+  render();
+};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(roomUrl);$("msg").textContent="Enlace copiado ✅"}catch(e){$("msg").textContent=roomUrl}};
+$("start").onclick=startGame;
+function drawOne(){
+  if(!started||winner)return;
+  const left=images.map((_,i)=>i).filter(i=>!drawn.includes(i));
+  if(left.length)drawn.push(left[Math.floor(Math.random()*left.length)]);
+  if(left.length>1)startAuto();else{stopAuto();broadcast()}
+}
+$("draw").onclick=drawOne;
+$("next").onclick=()=>{if(partida<5){partida++;drawn=[];winner="";started=true;$("msg").textContent="";newCard();drawOne()}};
+function claimBingo(){
+  if(winner)return;
+  if(!hasLine(marked)){$("msg").textContent="Todavía no tienes línea mor 😭";return}
+  if(isHost){winner=myName;stopAuto();broadcast()}
+  else if(conn&&conn.open)conn.send({type:"bingo",name:myName,card,marked:[...marked]});
+}
+$("bingo").onclick=claimBingo;
+function runCmd(){
+  const c=$("cmd").value.trim().toLowerCase();$("cmd").value="";
+  if(c==="/ayuda")$("msg").textContent="/jugadores · /tiempo · /limpiar · /bingo · /iniciar · /sacar · /reiniciar · /copiar";
+  else if(c==="/jugadores")$("msg").textContent="Jugadoras: "+(players.join(", ")||"todavía ninguna");
+  else if(c==="/tiempo")$("msg").textContent=winner?"Ya ganó "+winner:timeLeft>0?`Faltan ${timeLeft} segundos`:autoLeft>0?`Siguiente personaje en ${autoLeft}`:"No hay temporizador ahorita";
+  else if(c==="/limpiar"){marked=new Set([12]);render();$("msg").textContent="Marcas limpiadas"}
+  else if(c==="/bingo")claimBingo();
+  else if(c==="/iniciar"&&isHost)startGame();
+  else if(c==="/sacar"&&isHost&&started)drawOne();
+  else if(c==="/copiar"&&isHost)$("copy").click();
+  else if(c==="/reiniciar"&&isHost){drawn=[];winner="";started=false;clearInterval(timerInt);timerInt=null;timeLeft=0;stopAuto();newCard();broadcast();$("msg").textContent="Partida reiniciada"}
+  else $("msg").textContent="Ese comando no existe mor, prueba /ayuda";
+}
+$("run").onclick=runCmd;
+$("cmd").addEventListener("keydown",e=>{if(e.key==="Enter")runCmd()});
+newCard();loadImages();
+</script></body></html>
